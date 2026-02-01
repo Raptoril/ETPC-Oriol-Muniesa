@@ -3,19 +3,41 @@ using UnityEngine;
 public class CollectableCoin : MonoBehaviour
 {
     private BoxCollider _box;
+    private Transform target;
+    private bool magnetActive;
+    public float magnetSpeed = 20f;
+    private bool collected = false;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void ActivateMagnet(Transform player)
     {
-        _box = GetComponent<BoxCollider>();
+        target = player;
+        magnetActive = true;
     }
 
-    public void OnTriggerEnter(Collider other)
+    private void Update()
     {
-        if(other.CompareTag("Player"))
+        if (!magnetActive || target == null) return;
+
+        transform.position = Vector3.MoveTowards(
+            transform.position,
+            target.position,
+            magnetSpeed * Time.deltaTime
+        );
+    }
+
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (collected) return;
+
+        if (other.CompareTag("Player"))
         {
-            // Play particle
-            // Sum the coin to my wallet
+            collected = true;
+
+            // Desactivar para evitar múltiples triggers
+            gameObject.SetActive(false);
+            
+            Contadormonedas.Instance.AddCoin(1);
             Destroy(gameObject);
         }
     }
